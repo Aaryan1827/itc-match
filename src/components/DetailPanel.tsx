@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, CircleAlert, Copy, X } from "lucide-react";
+import { CheckCircle2, CircleAlert, Copy, Mail, MessageCircle, X } from "lucide-react";
 import { inr } from "@/lib/format";
 import type { InvoiceResult, IssueCode } from "@/lib/gst/types";
+import { mailtoUrl, whatsappUrl } from "@/lib/share";
 import { StatusBadge } from "./StatusBadge";
 
 /** Friendly short label for each machine issue code. */
@@ -44,6 +45,9 @@ export function DetailPanel({ invoice, followUp, onClose }: DetailPanelProps) {
   if (!invoice) return null;
 
   const hasIssues = invoice.issues.length > 0;
+  const canShareFollowUp =
+    Boolean(followUp) &&
+    followUp !== "No issues found for this invoice — no supplier follow-up is needed.";
 
   async function copyMessage() {
     try {
@@ -135,15 +139,39 @@ export function DetailPanel({ invoice, followUp, onClose }: DetailPanelProps) {
             Supplier follow-up message
           </h3>
           <p className="mt-2 rounded-xl bg-secondary/50 p-4 text-sm leading-relaxed">{followUp}</p>
-          <div className="mt-2 flex items-center gap-3">
+          <div className="mt-2 flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={copyMessage}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <Copy aria-hidden className="size-4" />
               {copied ? "Copied!" : "Copy message"}
             </button>
+            {canShareFollowUp && (
+              <>
+                <a
+                  href={whatsappUrl(followUp)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Send follow-up on WhatsApp for invoice ${invoice.invoiceNumber}`}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <MessageCircle aria-hidden className="size-4 text-primary" />
+                  <span>WhatsApp</span>
+                </a>
+                <a
+                  href={mailtoUrl(`Invoice follow-up: ${invoice.invoiceNumber}`, followUp)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Send follow-up by Email for invoice ${invoice.invoiceNumber}`}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <Mail aria-hidden className="size-4 text-primary" />
+                  <span>Email</span>
+                </a>
+              </>
+            )}
             <span aria-live="polite" className="sr-only">
               {copied ? "Follow-up message copied to clipboard" : ""}
             </span>

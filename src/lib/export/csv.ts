@@ -16,7 +16,7 @@ export const UTF8_BOM = "\uFEFF";
 
 /**
  * Escapes a cell value according to RFC 4180 and protects against CSV/formula injection.
- * Any text cell starting with =, +, -, or @ is prefixed with a single quote (').
+ * Any text cell starting with =, +, -, @, tab, or carriage return is prefixed with a single quote (').
  * Fields with commas, quotes, or newlines are wrapped in double quotes, with quotes escaped as "".
  */
 export function escapeCsvField(value: unknown): string {
@@ -30,8 +30,8 @@ export function escapeCsvField(value: unknown): string {
     return str;
   } else {
     str = String(value);
-    // Protect against formula injection for untrusted text cells starting with =, +, -, or @
-    if (/^[=+\-@]/.test(str)) {
+    // Protect against formula injection for untrusted text cells starting with =, +, -, @, tab, or CR
+    if (/^[=+\-@\t\r]/.test(str)) {
       str = `'${str}`;
     }
   }

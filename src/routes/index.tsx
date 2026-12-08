@@ -5,6 +5,8 @@ import { CheckCircle2, CircleDashed, Loader2, SearchCheck, Sparkles } from "luci
 import { Header } from "@/components/Header";
 import { UploadPanel } from "@/components/UploadPanel";
 import { SummaryCards } from "@/components/SummaryCards";
+import { ItcPositionCards } from "@/components/ItcPositionCards";
+import { WhoToCallFirstTable } from "@/components/WhoToCallFirstTable";
 import { ResultsTable } from "@/components/ResultsTable";
 import { DetailPanel } from "@/components/DetailPanel";
 import { PerformanceStrip } from "@/components/PerformanceStrip";
@@ -433,6 +435,10 @@ function Index() {
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-foreground">{response.narrative}</p>
               </section>
+
+              <ItcPositionCards summary={response.summary} />
+
+              <WhoToCallFirstTable results={response.summary.results} />
 
               {/* Part B: Suppliers to chase, Repeat offenders, & LocalStorage history */}
               <div className="print:hidden">

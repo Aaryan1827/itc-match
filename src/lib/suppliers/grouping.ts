@@ -49,6 +49,7 @@ export function groupInvoicesBySupplier(
         itcAtRisk: 0,
         followUpMessages: [],
         combinedFollowUp: "",
+        invoiceNumbers: [],
       };
       groupMap.set(key, group);
     }
@@ -68,6 +69,9 @@ export function groupInvoicesBySupplier(
     const followUpMsg = followUpMap.get(inv.invoiceNumber);
     if (followUpMsg && !group.followUpMessages.includes(followUpMsg)) {
       group.followUpMessages.push(followUpMsg);
+    }
+    if (followUpMsg && group.invoiceNumbers && !group.invoiceNumbers.includes(inv.invoiceNumber)) {
+      group.invoiceNumbers.push(inv.invoiceNumber);
     }
   }
 

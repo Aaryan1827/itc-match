@@ -1,8 +1,19 @@
 import { useState } from "react";
-import { AlertCircle, Check, Copy, History, Shield, Trash2, Users } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  Copy,
+  History,
+  Mail,
+  MessageCircle,
+  Shield,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { inr } from "@/lib/format";
 import type { Language } from "@/lib/gst/types";
 import { t } from "@/lib/i18n";
+import { mailtoUrl, whatsappUrl } from "@/lib/share";
 import type { RepeatOffender, SupplierChaseGroup } from "@/lib/suppliers/types";
 
 interface SupplierTrackingProps {
@@ -66,6 +77,10 @@ export function SupplierTracking({
             {groups.map((group) => {
               const hasFollowUp = Boolean(group.combinedFollowUp);
               const isCopied = copiedKey === group.key;
+              const invoiceLabel =
+                group.invoiceNumbers && group.invoiceNumbers.length > 0
+                  ? group.invoiceNumbers.join(", ")
+                  : group.name;
 
               return (
                 <div
@@ -110,7 +125,7 @@ export function SupplierTracking({
                       <div className="rounded-lg bg-secondary/60 p-3 text-xs leading-relaxed text-foreground">
                         {group.combinedFollowUp}
                       </div>
-                      <div className="flex items-center gap-2 pt-1">
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
                         <button
                           type="button"
                           onClick={() => handleCopy(group.key, group.combinedFollowUp)}
@@ -124,6 +139,26 @@ export function SupplierTracking({
                           )}
                           <span>{isCopied ? t("copied", lang) : t("copyMessage", lang)}</span>
                         </button>
+                        <a
+                          href={whatsappUrl(group.combinedFollowUp)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Send follow-up on WhatsApp for invoice ${invoiceLabel}`}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        >
+                          <MessageCircle aria-hidden className="size-3.5 text-primary" />
+                          <span>WhatsApp</span>
+                        </a>
+                        <a
+                          href={mailtoUrl(`Invoice follow-up: ${invoiceLabel}`, group.combinedFollowUp)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Send follow-up by Email for invoice ${invoiceLabel}`}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        >
+                          <Mail aria-hidden className="size-3.5 text-primary" />
+                          <span>Email</span>
+                        </a>
                         <span aria-live="polite" className="sr-only">
                           {isCopied ? t("copiedToClipboard", lang) : ""}
                         </span>
@@ -189,10 +224,7 @@ export function SupplierTracking({
             <ul className="divide-y divide-border rounded-xl border border-border">
               {repeatOffenders.map((offender) => (
                 <li key={offender.key} className="flex flex-wrap items-center justify-between gap-3 p-3.5">
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">{offender.name}</p>
-                    <p className="font-mono text-xs text-muted-foreground">{offender.key}</p>
-                  </div>
+                  <p className="text-sm font-semibold text-foreground">{offender.name}</p>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-risk/30 bg-risk/10 px-2.5 py-1 text-xs font-medium text-risk">
                     <AlertCircle aria-hidden className="size-3.5" />
                     <span>{t("flaggedInRuns", lang, { count: offender.runCount })}</span>

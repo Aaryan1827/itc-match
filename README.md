@@ -1,8 +1,8 @@
-# TaxSure AI
+# TaxSure-AI
 
-**Find the input tax credit you're about to lose.**
+**Workflow automation and decision support for GST Input Tax Credit (ITC) reconciliation.**
 
-TaxSure AI reconciles a business's purchase invoices against its GSTR-2B statement, shows how much Input Tax Credit (ITC) is at risk before the return is filed, explains why in plain language (English, हिन्दी, मराठी), and drafts ready-to-send follow-up messages for suppliers.
+TaxSure-AI helps small and mid-size businesses — and the accountants and finance teams who serve them — turn raw purchase invoices and GSTR-2B downloads into clear claim-or-hold decisions before filing. It automates invoice extraction, deterministic tax rule checking, ITC position analytics, supplier prioritisation, and ready-to-send supplier follow-ups in English, हिन्दी, and मराठी.
 
 **Live demo:** https://itc-match.vercel.app/ (click **Load demo data**, then **Reconcile**)
 
@@ -31,20 +31,29 @@ TaxSure AI reconciles a business's purchase invoices against its GSTR-2B stateme
 
 **The problem.** Under GST in India, a business can claim Input Tax Credit on a purchase only if the supplier has filed it and it appears in the buyer's GSTR-2B. Invoices that are mistyped, mis-taxed, duplicated or never filed by the supplier silently turn into lost money. Small businesses reconcile this by hand, line by line, across PDFs and spreadsheets, and usually find the problem after the filing deadline.
 
-**The goal.** Build an original, functional AI-enabled application that solves a meaningful real-world problem through intelligent reasoning, automation and data-driven decisions, with reliable engineering behind it.
+**The goal.** *"Identify and solve a real-world problem within a Campus or Industrial/Business Environment by building an innovative, functional, deployable software application."*
 
-**What TaxSure AI does about it.**
-
-| Requirement | How TaxSure AI meets it |
+| Criterion / capability | How TaxSure-AI meets it |
 |---|---|
-| Real-world problem | ITC leakage for Indian small and mid-size businesses |
-| Beyond a basic chatbot | A five-step pipeline: extract, validate, match, classify, act. There is no chat box. |
-| Meaningful AI | Gemini reads unstructured invoice PDFs and images into structured data, then writes the explanations and supplier messages |
-| Reliable engineering | **Gemini reads and explains. Plain code decides.** Every status and every rupee figure comes from tested deterministic code |
-| Measurable outcome | The result reports ITC at risk in ₹, invoices checked, issues found and per-step timings |
-| Automation | One click turns a stack of invoices into a prioritised action list and supplier messages |
-| Inclusive | Language selector for English, हिन्दी and मराठी, plus an accessible interface |
-| Google technology | Google Gemini API (structured JSON output, vision input) |
+| Real-world problem | Eliminates missed or blocked GST Input Tax Credit (ITC) and pre-filing compliance errors |
+| Industrial / Business environment | Built for small and mid-size Indian businesses, chartered accountants, and finance teams handling monthly GSTR-2B reconciliations |
+| Innovative | Separates trust cleanly: Gemini Vision extracts invoice fields and writes multilingual explanations, while deterministic TypeScript rules compute every status and rupee amount |
+| Functional | End-to-end working pipeline with live demo data, multi-language support (English, हिन्दी, मराठी), supplier follow-ups, repeat-offender tracking, and exports |
+| Deployable software application | TanStack Start + Nitro app deployed on Vercel (`https://itc-match.vercel.app/`) with `/api/health` readiness check, rate limiting, and security headers |
+| Workflow automation | One upload triggers parallel extraction, GSTR-2B matching, prioritised supplier follow-up drafting, and formula-safe CSV / printable PDF export |
+| Business analytics | **ITC position** four-bucket breakdown (Claim now, Fix first, At risk, Review), **Who to call first** priority table, and cross-run **Repeat offenders** tracking |
+| Intelligent decision-making | Severity-ranked verdicts (`itc_at_risk`, `needs_review`, `fixable`, `clean`) tell finance teams exactly what can be claimed now vs fixed or chased first |
+
+Business impact: manual vs TaxSure time to be added by the team
+
+### Features
+
+- **Reconciliation:** Deterministic GSTIN format/checksum checks, intra- vs inter-state tax type checks, arithmetic checks, date-aware GST rate validation, duplicate detection, and exact/normalised GSTR-2B matching.
+- **ITC position:** Four summary cards (`Claim now`, `Fix first`, `At risk`, `Review`) showing where this period's purchase tax stands in ₹.
+- **Supplier priority list:** "Who to call first" table ranking suppliers by ITC at risk, worst issue severity, and tax not yet claimable.
+- **Supplier follow-ups with WhatsApp / Email:** Drafted follow-up messages in English, हिन्दी, or मराठी with one-click Copy, WhatsApp (`wa.me`), and Email (`mailto:`) actions.
+- **Repeat offenders history:** Browser-local (`localStorage`) history across up to 12 runs highlighting suppliers repeatedly missing from GSTR-2B, with one-click **Clear history**.
+- **Exports:** Formula-injection-hardened CSV (UTF-8 BOM, Excel-compatible) and an accountant-friendly printable / PDF report.
 
 ---
 
@@ -173,7 +182,7 @@ GSTR-2B rows that no uploaded invoice matched are reported separately as `unmatc
 | **Error handling** | Errors sent to the client are generic. Request content and invoice data are never logged, only a status or a short message. A missing key fails closed with no detail leaked. |
 | **Response headers** | API responses send `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`. |
 | **Site headers** (`vercel.json`) | `Content-Security-Policy` (default-src 'self', `connect-src 'self'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`), `X-Frame-Options: DENY`, `Strict-Transport-Security`, `Referrer-Policy: no-referrer`, `Permissions-Policy` (camera, microphone and geolocation off), `X-Content-Type-Options: nosniff`. |
-| **Privacy** | Files are processed in memory for the request. The app has no database and does not store uploads. |
+| **Privacy** | Files are processed in memory on the server and are not stored. Run history for the repeat-offenders feature is kept only in the user's own browser (`localStorage`) and can be cleared with **Clear history**. Nothing is sent to a server for it. |
 | **Input validation** | Zod schemas validate the GSTR-2B CSV rows and all model output. Numbers are bounded and dates are format-checked. |
 
 Details a reviewer should know:
@@ -199,7 +208,7 @@ Details a reviewer should know:
 
 The suite runs with Vitest: `npm run test` (or `bun run test`).
 
-**31 tests across two suites**, covering:
+**58 tests across seven suites**, covering:
 
 | Area | What is tested |
 |---|---|
@@ -207,10 +216,13 @@ The suite runs with Vitest: `npm run test` (or `bun run test`).
 | Rules | IGST on an intra-state sale flagged, correct CGST + SGST passes, tax not matching the rate flagged, clean invoice passes, **date-aware rates** (12% valid before 22 Sep 2025, rejected after) |
 | Matching | Invoice-number normalisation, one GSTR-2B row never matched twice |
 | Benchmark | **Every synthetic invoice gets the expected status**, every planted issue code is surfaced, clean invoices raise no issue, ITC at risk equals the answer key, unmatched GSTR-2B rows are reported |
+| Analytics & share | `itcPosition` four-bucket totals matching `summary.itcAtRiskTotal`, `supplierBreakdown` contact-priority ordering, `whatsappUrl` and `mailtoUrl` encoding and length clipping |
+| Supplier tracking | Grouping by GSTIN with name fallback, risk sorting, repeat-offender detection across runs, history deduplication and 12-run trimming |
 | Upload | File type from bytes not names, empty and oversized files rejected, file names sanitised |
-| CSV | Quoted commas and escaped quotes, `DD/MM/YYYY` dates, column mapping, missing columns reported |
+| CSV (import & export) | GSTR-2B parsing (quoted commas, escaped quotes, `DD/MM/YYYY` dates, missing columns) and CSV export (UTF-8 BOM, formula-injection apostrophe prefixing for `=`, `+`, `-`, `@`, tab, CR) |
 | Rate limiter | Blocks after the limit and recovers after the window |
 | API end to end (Gemini mocked) | Full synthetic set matches the answer key, result still returned if the explanation call fails, one unreadable document does not fail the batch, a non-PDF disguised as a PDF is rejected without calling Gemini, GSTR-2B is required, missing API key fails closed without leaking details, repeated callers are rate limited |
+| App routing | Root `/` route resolves via TanStack Router |
 
 The synthetic dataset is generated with a known **answer key**, so correctness is measured against ground truth rather than eyeballed. The server tests mock Gemini, so they are deterministic, free and runnable offline. The core was also type-checked with strict TypeScript (`strict`, `noUncheckedIndexedAccess`).
 
@@ -267,6 +279,14 @@ npm run test
 | `MAX_FILES` | No | `10` | Max invoices per request (1 to 10) |
 | `MAX_FILE_MB` | No | `5` | Max size per invoice in MB (1 to 10) |
 | `RATE_LIMIT_PER_MIN` | No | `10` | Requests per minute per IP (1 to 120) |
+
+### Deployment
+
+- **Live URL:** https://itc-match.vercel.app/
+- **Platform:** Deployed via Vercel directly from this repository (`NITRO_PRESET=vercel` if needed).
+- **Required / optional environment variables:** `GEMINI_API_KEY` (required, server-only) and `GEMINI_MODEL` (optional model override).
+- **Health check:** `GET /api/health` returns `{"status":"ok"}` (`200`).
+- **Rollback:** Promote or redeploy a previous known-good deployment from the Vercel Deployments dashboard.
 
 ### Deploy to Vercel
 

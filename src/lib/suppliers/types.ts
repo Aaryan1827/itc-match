@@ -11,6 +11,7 @@ export interface SupplierChaseGroup {
   itcAtRisk: number;
   followUpMessages: string[];
   combinedFollowUp: string;
+  invoiceNumbers?: string[];
 }
 
 /**
